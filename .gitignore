@@ -1,10 +1,23 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+# Environment & Secrets
+.env
+.env.*
+!.env.example
 
-# Virtual environments
-.venv
+# Virtual Environment
+.venv/
+venv/
+
+# Python Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django & Static Files (WhiteNoise)
+db.sqlite3
+staticfiles/
+media/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store

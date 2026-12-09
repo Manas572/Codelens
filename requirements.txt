@@ -1,27 +1,26 @@
+# Core
+Django==5.2.6
+djangorestframework==3.16.1
+djangorestframework-simplejwt>=5.3
+django-ninja==1.8.0
+pydantic==2.14.4
+django-cors-headers==4.9.0
+python-dotenv==1.2.2
+dj-database-url==3.1.2
+psycopg[binary]==3.3.9        # Neon Postgres
+whitenoise==6.12.0
 
-fastapi[standard]
-pydantic-settings
-python-dotenv
+# Server
+gunicorn==25.1.0
+uvicorn[standard]>=0.30       # async Ninja endpoints, streamed answers
 
-GitPython
-tree-sitter-language-pack
+# Retrieval at query time
+qdrant-client>=1.9            # Qdrant Cloud
+rank-bm25==0.2.2
+numpy>=1.26
 
-sentence-transformers
-qdrant-client
-langchain
-langchain-core
-langchain-text-splitters
-langchain-huggingface
-langchain-qdrant
-langchain-groq
-rank-bm25
-
-SQLAlchemy
-psycopg[binary]
-alembic
-
-
-pytest
-pytest-asyncio
-httpx
-ruff
+# LLM
+google-genai==3.7.0           # query embeddings + answer generation
+groq==1.7.0                   # optional fallback / judge model
+tenacity==9.1.4
+httpx==0.29.0
