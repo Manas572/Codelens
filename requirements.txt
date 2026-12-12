@@ -1,0 +1,28 @@
+# Web framework & ASGI server
+fastapi
+uvicorn[standard]
+
+# Config & validation
+pydantic
+pydantic-settings
+python-dotenv
+
+# Neon PostgreSQL (async pool)
+asyncpg
+
+# Async HTTP, retries & Upstash QStash queue
+httpx
+qstash
+tenacity
+
+# AST code chunking (requires Python >= 3.11)
+tree-sitter
+tree-sitter-language-pack
+
+# Vector DB (do NOT install [fastembed] extra — keeps Render RAM under 512 MB)
+qdrant-client
+
+# LangChain LCEL (Gemini primary + embeddings, Groq fallback)
+langchain-core
+langchain-google-genai
+langchain-groq
