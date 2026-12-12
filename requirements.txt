@@ -19,9 +19,6 @@ tenacity
 tree-sitter
 tree-sitter-language-pack
 
-# Vector DB (do NOT install [fastembed] extra — keeps Render RAM under 512 MB)
-qdrant-client
-
 # LangChain LCEL (Gemini primary + embeddings, Groq fallback)
 langchain-core
 langchain-google-genai
