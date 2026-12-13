@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.db import AppState, close_db_pool, get_db, init_db_pool
-
+from app.routers import internal, pr, query, repos
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -40,3 +40,8 @@ async def list_repos(conn: asyncpg.Connection = Depends(get_db)):
         """
     )
     return {"repos": [dict(r) for r in rows]}
+
+app.include_router(repos.router)
+app.include_router(internal.router)
+app.include_router(query.router)
+app.include_router(pr.router)
