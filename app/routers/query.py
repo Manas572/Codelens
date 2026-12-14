@@ -12,11 +12,7 @@ router = APIRouter(prefix="/api/repos", tags=["query"], dependencies=[Depends(ge
 
 
 @router.post("/{repo_id}/query", response_model=QueryResponse)
-async def query_repo(
-    repo_id: UUID,
-    payload: QueryRequest,
-    conn: asyncpg.Connection = Depends(get_db),
-):
+async def query_repo(repo_id: UUID,payload: QueryRequest,conn: asyncpg.Connection = Depends(get_db),):
     repo = await conn.fetchrow(
         "SELECT owner, name, default_branch, status FROM repos WHERE id = $1",
         repo_id,
@@ -28,10 +24,8 @@ async def query_repo(
 
     qvec = await embed_query(payload.question)
     chunks = await hybrid_search(conn, str(repo_id), payload.question, qvec, limit=payload.top_k)
-
     repo_slug = f"{repo['owner']}/{repo['name']}"
     result = await answer_repo_question(repo_slug, payload.question, chunks)
-
     citations = [
         CitationResponse(
             file_path=c.file_path,
