@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     github_token: str = ""
     qstash_url: str=""
+    auth_url: str=""
+    jwks_url: str = ""
 
 
 @lru_cache

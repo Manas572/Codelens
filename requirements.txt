@@ -23,3 +23,4 @@ tree-sitter-language-pack
 langchain-core
 langchain-google-genai
 langchain-groq
+PyJWT[crypto]

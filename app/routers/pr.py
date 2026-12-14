@@ -5,13 +5,14 @@ import asyncpg
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from app.db import get_db
+from app.auth import get_current_user
 from app.schemas.pr import PRCommentResponse, ReviewPRRequest, ReviewPRResponse
 from app.services.embeddings import embed_query
 from app.services.github import fetch_pr_files
 from app.services.llm import PRReviewOutput, review_pull_request
 from app.services.vector_store import hybrid_search
 
-router = APIRouter(prefix="/api/repos", tags=["pr"])
+router = APIRouter(prefix="/api/repos", tags=["pr"], dependencies=[Depends(get_current_user)])
 
 
 def _build_pr_search_query(diff_files: list[dict]) -> str:

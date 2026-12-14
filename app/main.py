@@ -3,6 +3,7 @@ import asyncpg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
+from app.auth import get_current_user
 from app.db import AppState, close_db_pool, get_db, init_db_pool
 from app.routers import internal, pr, query, repos
 @asynccontextmanager
@@ -30,7 +31,7 @@ async def health_check():
         raise HTTPException(status_code=503, detail="Database connection unavailable")
     return {"status": "awake", "db_connected": True}
 
-@app.get("/api/repos")
+@app.get("/api/repos", dependencies=[Depends(get_current_user)])
 async def list_repos(conn: asyncpg.Connection = Depends(get_db)):
     rows = await conn.fetch(
         """

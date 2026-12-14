@@ -20,3 +20,10 @@ class ReviewPRResponse(BaseModel):
     summary: str
     comments: list[PRCommentResponse]
     files_reviewed: int
+
+class PRContextCitation(BaseModel):
+    file_path: str
+    symbol_name: str
+    start_line: int
+    end_line: int
+    github_url: str

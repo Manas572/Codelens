@@ -2,12 +2,13 @@ from uuid import UUID
 import asyncpg
 from fastapi import APIRouter, Depends, HTTPException
 from app.db import get_db
+from app.auth import get_current_user
 from app.schemas.query import CitationResponse, QueryRequest, QueryResponse
 from app.services.embeddings import embed_query
 from app.services.llm import answer_repo_question
 from app.services.vector_store import hybrid_search
 
-router = APIRouter(prefix="/api/repos", tags=["query"])
+router = APIRouter(prefix="/api/repos", tags=["query"], dependencies=[Depends(get_current_user)])
 
 
 @router.post("/{repo_id}/query", response_model=QueryResponse)

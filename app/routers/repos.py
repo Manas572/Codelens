@@ -4,12 +4,13 @@ import asyncpg
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from app.db import get_db
+from app.auth import get_current_user
 from app.schemas.repos import IndexEnqueueResponse, IndexRepoRequest, RepoResponse
 from app.services.github import fetch_repo_tree
 from app.services.indexing import process_file_batch
 from app.services.qstash import enqueue_index_batch, is_qstash_enabled
 
-router = APIRouter(prefix="/api/repos", tags=["repos"])
+router = APIRouter(prefix="/api/repos", tags=["repos"], dependencies=[Depends(get_current_user)])
 BATCH_SIZE = 15
 
 
@@ -57,7 +58,6 @@ async def index_repo(
     except httpx.HTTPStatusError as exc:
         code = exc.response.status_code
         raise HTTPException(status_code=404 if code == 404 else 502, detail=f"GitHub API error ({code})")
-
     if not files:
         raise HTTPException(status_code=400, detail="No supported code files found in repository")
 
