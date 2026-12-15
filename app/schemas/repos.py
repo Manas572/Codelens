@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 class IndexRepoRequest(BaseModel):
     repo: str = Field(..., examples=["Manas572/basicdjangoproj"])
     branch: str | None = Field(default=None, examples=[None])
+    allow_empty: bool = False
     @field_validator("repo")
     @classmethod
     def validate_repo(cls, v: str) -> str:

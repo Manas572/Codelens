@@ -105,7 +105,7 @@ async def index_repo(payload: IndexRepoRequest,background_tasks: BackgroundTasks
         code = exc.response.status_code
         raise HTTPException(status_code=404 if code == 404 else 502, detail=f"GitHub API error ({code})")
 
-    if not files:
+    if not files and not payload.allow_empty:
         raise HTTPException(status_code=400, detail="No supported code files found in repository")
     
     async with conn.transaction():

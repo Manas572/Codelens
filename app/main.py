@@ -6,6 +6,7 @@ from app.config import settings
 from app.auth import get_current_user
 from app.db import AppState, close_db_pool, get_db, init_db_pool
 from app.routers import internal, pr, query, repos
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
@@ -31,16 +32,6 @@ async def health_check():
         raise HTTPException(status_code=503, detail="Database connection unavailable")
     return {"status": "awake", "db_connected": True}
 
-@app.get("/api/repos", dependencies=[Depends(get_current_user)])
-async def list_repos(conn: asyncpg.Connection = Depends(get_db)):
-    rows = await conn.fetch(
-        """
-        SELECT id, owner, name, default_branch, status, total_files, processed_files, created_at
-        FROM repos
-        ORDER BY created_at DESC
-        """
-    )
-    return {"repos": [dict(r) for r in rows]}
 
 app.include_router(repos.router)
 app.include_router(internal.router)

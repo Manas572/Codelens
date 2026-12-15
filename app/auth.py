@@ -7,6 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
 from pydantic import BaseModel
 from app.config import settings
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 class AuthUser(BaseModel):
@@ -15,7 +16,7 @@ class AuthUser(BaseModel):
     name: str | None = None
 
 def _auth_origin() -> str:
-    parsed = urlparse(settings.neon_auth_url)
+    parsed = urlparse(settings.auth_url)
     return f"{parsed.scheme}://{parsed.netloc}"
 
 @lru_cache(maxsize=1)
@@ -31,7 +32,7 @@ def _verify_token_sync(token: str) -> AuthUser:
         signing_key.key,
         algorithms=["EdDSA"],
         issuer=origin,
-        audience=origin,
+        options={"verify_aud": False},
     )
     sub = payload.get("sub")
     if not sub:

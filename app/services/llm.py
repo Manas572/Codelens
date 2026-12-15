@@ -5,8 +5,8 @@ from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
 from app.config import settings
 
-PRIMARY_GEMINI_MODEL = "gemini-4-hydrogen"
-FALLBACK_GROQ_MODEL = "openai/gpt-oss-120b"
+GEMINI_MODEL = "gemini-4-hydrogen"
+GROQ_MODEL = "openai/gpt-oss-120b"
 MAX_CONTEXT_CHARS = 12_000
 MAX_DIFF_CHARS = 12_000
 MAX_PATCH_PER_FILE = 2_500
@@ -43,20 +43,22 @@ class PRReviewOutput(BaseModel):
     comments: list[PRReviewComment] = Field(default_factory=list)
 
 def _build_structured_llm(schema: type[BaseModel]):
-    primary = ChatGoogleGenerativeAI(
-        model=PRIMARY_GEMINI_MODEL,
-        google_api_key=settings.gemini_api_key,
+    primary = ChatGroq(
+        model=GROQ_MODEL,
+        api_key=settings.groq_api_key,
         temperature=0.1,
         timeout=30,
         max_retries=1,
-    ).with_structured_output(schema)
-
-    if not settings.groq_api_key:
+    ).with_structured_output(
+        schema,
+        method="json_schema",
+        strict=True,
+    )
+    if not settings.gemini_api_key:
         return primary
-
-    fallback = ChatGroq(
-        model=FALLBACK_GROQ_MODEL,
-        api_key=settings.groq_api_key,
+    fallback = ChatGoogleGenerativeAI(
+        model=GEMINI_MODEL,
+        google_api_key=settings.gemini_api_key,
         temperature=0.1,
         timeout=30,
         max_retries=1,

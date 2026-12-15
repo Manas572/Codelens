@@ -2,8 +2,8 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass
-from tree_sitter_language_pack import Pack
-pack = Pack.new()
+from tree_sitter import Parser
+from tree_sitter_language_pack import get_language
 
 MAX_CHUNK_CHARS = 3500
 MAX_LINE_CHARS = 1000  
@@ -67,11 +67,11 @@ class _Spec:
         wrappers=(),
         var_decls=(),
     ):
-        self.defs = frozenset(defs)  # chunked as one unit (functions, methods, types)
-        self.containers = frozenset(containers)  # classes: one chunk, or split into methods
-        self.namespaces = frozenset(namespaces)  # never chunked, always recursed into
-        self.wrappers = frozenset(wrappers)  # export / decorator / template wrappers
-        self.var_decls = frozenset(var_decls)  # `const f = () => {}` style definitions
+        self.defs = frozenset(defs)  
+        self.containers = frozenset(containers)  
+        self.namespaces = frozenset(namespaces)  
+        self.wrappers = frozenset(wrappers)  
+        self.var_decls = frozenset(var_decls)  
         self.all_defs = self.defs | self.containers | self.namespaces | self.var_decls
 
 
@@ -188,6 +188,7 @@ def _clip(line: str) -> str:
     if len(line) > MAX_LINE_CHARS:
         return line[:MAX_LINE_CHARS] + " ...[truncated]"
     return line
+
 
 
 def _emit_chunk(
@@ -379,7 +380,6 @@ def parse_file_to_chunks(
     language: str | None,
     code: str,
 ) -> list[CodeChunk]:
-    """Split one source file into logical chunks (see module docstring)."""
     if not code.strip():
         return []
 
@@ -394,7 +394,7 @@ def parse_file_to_chunks(
         return ctx.chunks
 
     try:
-        tree = pack.parser(language).parse(ctx.src)
+        tree = Parser(get_language(language)).parse(ctx.src)
     except Exception:
         _emit_windows(ctx, 0, last_row, "module", "module", "")
         return ctx.chunks

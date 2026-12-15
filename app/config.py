@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     qstash_url: str=""
     auth_url: str=""
     jwks_url: str = ""
+    max_repos_per_user: int = 5
 
 
 @lru_cache
